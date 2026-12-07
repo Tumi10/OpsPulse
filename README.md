@@ -3,7 +3,6 @@
 
 > Turn a flood of messy logs into a short, prioritised list of incidents, each with a clear to-do list.
 
-![build](badge-here) ![coverage](badge-here) ![license](badge-here)
 
 ## The problem
 Operations teams sift through millions of log lines in dozens of formats.

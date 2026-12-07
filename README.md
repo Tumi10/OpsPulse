@@ -14,8 +14,6 @@ AI triage service to classify severity (P1-P4) with a confidence score and
 an action checklist. Low-confidence results are routed to human review.
 
 ## Architecture
-(diagram goes here)
-
 - **OpsPulse (Java 21, Spring Boot):** ingestion, storage, incident management
 - **Triage Assistant (Python):** validation, LLM classification, checklists
 - **Contract:** shared OpenAPI spec in `/contracts`

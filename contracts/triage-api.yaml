@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: Triage Assistant API
+  version: 0.1.0
+  description: >
+    Contract between OpsPulse (Java) and the Triage Assistant (Python).
+    OpsPulse sends one log entry and receives a severity, confidence,
+    summary and action checklist.
+
+paths:
+  /triage:
+    post:
+      summary: Classify a single log entry
+      operationId: triageLog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriageRequest'
+      responses:
+        '200':
+          description: Classification result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageResponse'
+        '422':
+          description: The log entry was invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The AI model is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        '200':
+          description: Service is up
+
+components:
+  schemas:
+    TriageRequest:
+      type: object
+      required: [logId, source, level, rawText, timestamp]
+      properties:
+        logId:
+          type: string
+          format: uuid
+        source:
+          type: string
+          example: payment-service
+        level:
+          type: string
+          enum: [DEBUG, INFO, WARN, ERROR, FATAL]
+        rawText:
+          type: string
+          maxLength: 4000
+          example: "Database connection pool exhausted"
+        timestamp:
+          type: string
+          format: date-time
+
+    TriageResponse:
+      type: object
+      required: [logId, severity, confidence, summary, checklist, classifiedBy]
+      properties:
+        logId:
+          type: string
+          format: uuid
+        severity:
+          type: string
+          enum: [P1, P2, P3, P4]
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        summary:
+          type: string
+          maxLength: 200
+        checklist:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items:
+            $ref: '#/components/schemas/ChecklistItem'
+        classifiedBy:
+          type: string
+          enum: [AI, RULES]
+
+    ChecklistItem:
+      type: object
+      required: [action, owner, priority]
+      properties:
+        action:
+          type: string
+          example: Check database connection pool settings
+        owner:
+          type: string
+          example: on-call engineer
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 7
+
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
